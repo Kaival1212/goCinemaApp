@@ -15,7 +15,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL" , "pg_isready -h localhost -U admin -d cinema"]
+      test: ["CMD-SHELL" , "pg_isready -h localhost -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 2s
       timeout: 3s
       retries: 15
@@ -26,11 +26,18 @@ services:
     ports:
       - "127.0.0.1:6379:6379"
 
-  # migrate:
-  #   restart: "no"
-  #   depends_on:
-  #     postgres:
-  #       condition: service_healthy
+  migrate:
+    image: ghcr.io/pressly/goose:v3.30.2
+    command: ['up']
+    restart: "no"
+    environment:
+      GOOSE_DRIVER: postgres
+      GOOSE_DBSTRING: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?sslmode=disable      
+    volumes:
+      - ./migrations:/migrations:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
   
   # app:
   #   depends_on:
