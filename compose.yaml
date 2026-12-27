@@ -1,0 +1,42 @@
+
+
+
+services:
+
+  postgres:
+    image: postgres:19
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?missing in .env} 
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?missing in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?missing in .env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL" , "pg_isready -h localhost -U admin -d cinema"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  redis:
+    image: redis:7-alpine
+    restart: always
+    ports:
+      - "127.0.0.1:6379:6379"
+
+  # migrate:
+  #   restart: "no"
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  
+  # app:
+  #   depends_on:
+  #     migrate:
+  #       condition: service_completed_successfully
+    
+
+volumes:
+  postgres_data:
