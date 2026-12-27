@@ -1,0 +1,26 @@
+openapi: 3.0.3
+info:
+  title: Cinema API
+  version: 0.1.0
+paths:
+  /movies:
+    get:
+      summary: List all movies
+      responses:
+        "200":
+          description: All movies, sorted by title
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Movie"
+components:
+  schemas:
+    Movie:
+      type: object
+      required: [id, title, price_pence]
+      properties:
+        id: { type: integer, example: 1 }
+        title: { type: string, example: Dune }
+        price_pence: { type: integer, example: 1250 }

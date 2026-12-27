@@ -44,6 +44,14 @@ services:
   #     migrate:
   #       condition: service_completed_successfully
     
+  docs:
+    image: swaggerapi/swagger-ui
+    environment:
+      SWAGGER_JSON: /docs/openapi.yaml
+    ports:
+      - "8001:8080"
+    volumes:
+      - ./openapi.yaml:/docs/openapi.yaml:ro
 
 volumes:
   postgres_data:
