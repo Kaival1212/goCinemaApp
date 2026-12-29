@@ -60,14 +60,21 @@ services:
       - "80:80"
       - "443:443"
     volumes:
-      - /opt/cinema/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
     depends_on:
       - app
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
+
 
 volumes:
   postgres_data:
   redis_data:
-  caddy_data:                                                                                                                                                     
-  caddy_config: 
+  caddy_data:                                                                                                                                                   
+  caddy_config:
+
+configs:                                                                  
+  caddyfile:
+    file: /opt/cinema/Caddyfile

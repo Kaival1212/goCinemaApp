@@ -1,4 +1,7 @@
 api.cinema.kaival.co.uk {                                                                                                                                                            
       reverse_proxy app:8000                                                                                                                                                       
 }                                                                                                                                                                                
-       
+
+cinema.kaival.co.uk{
+      redor https://api.cinema.kaival.co.uk{uri} permanent
+}
