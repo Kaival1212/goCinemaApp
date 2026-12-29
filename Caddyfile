@@ -1,4 +1,4 @@
-cinema.kaival.co.uk {                                                                                                                                                            
+api.cinema.kaival.co.uk {                                                                                                                                                            
       reverse_proxy app:8000                                                                                                                                                       
 }                                                                                                                                                                                
        
