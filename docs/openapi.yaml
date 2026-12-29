@@ -1,0 +1,57 @@
+openapi: 3.0.3
+info:
+  title: Cinema API
+  version: 0.1.0
+paths:
+  /movies:
+    get:
+      summary: List all movies
+      responses:
+        "200":
+          description: All movies, sorted by title
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Movie"
+  /movies/{id}/shows:
+    get:
+      summary: List the shows for one movie
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The movie's ID
+          schema: { type: integer, example: 1 }
+      responses:
+        "200":
+          description: Shows for this movie, earliest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Show"
+        "400":
+          description: The ID isn't a number
+        "500":
+          description: Something went wrong on the server
+
+components:
+  schemas:
+    Movie:
+      type: object
+      required: [id, title, price_pence]
+      properties:
+        id: { type: integer, example: 1 }
+        title: { type: string, example: Dune }
+        price_pence: { type: integer, example: 1250 }
+    Show:
+      type: object
+      required: [id, movie_id, screen_id, show_time]
+      properties:
+        id: { type: integer, example: 1 }
+        movie_id: { type: integer, example: 1 }
+        screen_id: { type: integer, example: 1 }
+        show_time: { type: string, format: date-time, example: "2026-12-28T20:00:00Z" }

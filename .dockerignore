@@ -1,0 +1,6 @@
+.env
+.github/
+.git
+.vscode/
+.idea/
+migrations/

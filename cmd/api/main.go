@@ -2,14 +2,18 @@ package main
 
 import (
 	"context"
-	"fmt"
+	"encoding/json"
 	"log"
 	"net/http"
 	"os"
+	"strconv"
 	"time"
 
+	"cinema.kaival.co.uk/docs"
 	"cinema.kaival.co.uk/internal/database"
 	"cinema.kaival.co.uk/internal/movie"
+	"cinema.kaival.co.uk/internal/seat"
+	"cinema.kaival.co.uk/internal/show"
 )
 
 func main() {
@@ -22,24 +26,69 @@ func main() {
 		log.Fatal("DATABASE_URL is not set")
 	}
 
-	conn, err := database.Open(ctx, dbUrl)
+	pool, err := database.Open(ctx, dbUrl)
 
 	if err != nil {
 		log.Fatalf("Unable to connect to database: %v\n", err)
 	}
 
-	defer conn.Close()
+	defer pool.Close()
 
-	mStore := movie.NewStore(conn)
-	_ = mStore
+	mStore := movie.NewStore(pool)
+	sStore := show.NewStore(pool)
+	seatStore := seat.NewStore(pool)
 
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
-		fmt.Fprintln(w, "ok")
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		json.NewEncoder(w).Encode("ok")
 	})
 
-	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("GET /movies/{id}/shows", func(w http.ResponseWriter, r *http.Request) {
+
+		movieID, err := strconv.Atoi(r.PathValue("id"))
+		if err != nil {
+			log.Printf("Error parsing movie ID: %v ", err)
+			http.Error(w, "invalid movie ID", http.StatusBadRequest)
+			return
+		}
+
+		shows, err := sStore.List(r.Context(), movieID)
+		if err != nil {
+			log.Printf("Error list shows: %v ", err)
+			http.Error(w, "could not load shows", http.StatusInternalServerError)
+			return
+		}
+
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		json.NewEncoder(w).Encode(shows)
+	})
+
+	mux.HandleFunc("GET /shows/{id}/seats", func(w http.ResponseWriter, r *http.Request) {
+
+		showID, err := strconv.Atoi(r.PathValue("id"))
+		if err != nil {
+			log.Printf("Error parsing show ID: %v ", err)
+			http.Error(w, "invalid show ID", http.StatusBadRequest)
+			return
+		}
+
+		seats, err := seatStore.List(r.Context(), showID)
+		if err != nil {
+			log.Printf("Error list seats: %v ", err)
+			http.Error(w, "could not load seats", http.StatusInternalServerError)
+			return
+		}
+
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		json.NewEncoder(w).Encode(seats)
+	})
+
+	mux.HandleFunc("GET /movies", func(w http.ResponseWriter, r *http.Request) {
 		movies, err := mStore.List(r.Context())
 
 		if err != nil {
@@ -48,11 +97,13 @@ func main() {
 			return
 		}
 
-		for _, m := range movies {
-			fmt.Fprintln(w, m.Title)
-		}
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		json.NewEncoder(w).Encode(movies)
 
 	})
+
+	mux.Handle("GET /", http.FileServerFS(docs.Files))
 
 	srv := &http.Server{
 		Addr:              ":8000",
