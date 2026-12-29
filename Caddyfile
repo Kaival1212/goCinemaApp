@@ -1,0 +1,4 @@
+cinema.kaival.co.uk {                                                                                                                                                            
+      reverse_proxy app:8000                                                                                                                                                       
+}                                                                                                                                                                                
+       
