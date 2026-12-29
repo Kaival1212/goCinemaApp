@@ -43,7 +43,7 @@ func main() {
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
-		json.NewEncoder(w).Encode("ok")
+		json.NewEncoder(w).Encode("ok , all good for now")
 	})
 
 	mux.HandleFunc("GET /movies/{id}/shows", func(w http.ResponseWriter, r *http.Request) {
