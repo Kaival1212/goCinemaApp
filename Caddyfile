@@ -3,5 +3,5 @@ api.cinema.kaival.co.uk {
 }                                                                                                                                                                                
 
 cinema.kaival.co.uk {
-      redor https://api.cinema.kaival.co.uk{uri} permanent
+      redir https://api.cinema.kaival.co.uk{uri} permanent
 }
