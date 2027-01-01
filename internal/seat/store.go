@@ -38,3 +38,4 @@ func (s *Store) List(ctx context.Context, screenID int) ([]Seat, error) {
 	return seats, nil
 
 }
+

@@ -3,6 +3,17 @@ info:
   title: Cinema API
   version: 0.1.0
 paths:
+  /health:
+    get:
+      summary: Liveness check
+      responses:
+        "200":
+          description: Service is up
+          content:
+            application/json:
+              schema:
+                type: string
+                example: "ok , all good for now"
   /movies:
     get:
       summary: List all movies
@@ -37,6 +48,58 @@ paths:
           description: The ID isn't a number
         "500":
           description: Something went wrong on the server
+  /shows/{id}/seats:
+    get:
+      summary: List the seats for one show
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The show's ID
+          schema: { type: integer, example: 1 }
+      responses:
+        "200":
+          description: Seats available for this show
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Seat"
+        "400":
+          description: The ID isn't a number
+        "500":
+          description: Something went wrong on the server
+  /book:
+    post:
+      summary: Book a single seat for a show
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [show_id, seat_id]
+              properties:
+                show_id:
+                  type: integer
+                  description: The show to book against
+                  example: 1
+                seat_id:
+                  type: integer
+                  description: The seat being booked
+                  example: 42
+      responses:
+        "200":
+          description: The created booking
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+        "400":
+          description: show_id or seat_id isn't a number
+        "500":
+          description: Something went wrong on the server
 
 components:
   schemas:
@@ -55,3 +118,21 @@ components:
         movie_id: { type: integer, example: 1 }
         screen_id: { type: integer, example: 1 }
         show_time: { type: string, format: date-time, example: "2026-12-28T20:00:00Z" }
+    Seat:
+      type: object
+      required: [id, screen_id, row_label, seat_number]
+      properties:
+        id: { type: integer, example: 42 }
+        screen_id: { type: integer, example: 1 }
+        row_label: { type: string, example: "A" }
+        seat_number: { type: integer, example: 7 }
+    Booking:
+      type: object
+      required: [id, show_id, seat_id, customer_email, price_pence, status]
+      properties:
+        id: { type: integer, example: 1 }
+        show_id: { type: integer, example: 1 }
+        seat_id: { type: integer, example: 42 }
+        customer_email: { type: string, format: email, example: "kaival225@gmail.com" }
+        price_pence: { type: integer, example: 1800 }
+        status: { type: string, example: "confirmed" }

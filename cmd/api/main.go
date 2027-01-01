@@ -14,9 +14,13 @@ import (
 	"cinema.kaival.co.uk/internal/movie"
 	"cinema.kaival.co.uk/internal/seat"
 	"cinema.kaival.co.uk/internal/show"
+	"cinema.kaival.co.uk/internal/booking"
+
+	"github.com/joho/godotenv"
 )
 
 func main() {
+	godotenv.Load()
 
 	ctx := context.Background()
 
@@ -37,6 +41,7 @@ func main() {
 	mStore := movie.NewStore(pool)
 	sStore := show.NewStore(pool)
 	seatStore := seat.NewStore(pool)
+	bookingStore := booking.NewStore(pool)
 
 	mux := http.NewServeMux()
 
@@ -86,6 +91,33 @@ func main() {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
 		json.NewEncoder(w).Encode(seats)
+	})
+
+	mux.HandleFunc("POST /book" , func(w http.ResponseWriter , r *http.Request){
+		showID, err := strconv.Atoi(r.FormValue("show_id"))
+		if err != nil {
+			log.Printf("Error parsing show ID: %v ", err)
+			http.Error(w, "invalid show ID", http.StatusBadRequest)
+			return
+		}
+		seatID, err := strconv.Atoi(r.FormValue("seat_id"))
+		if err != nil {
+			log.Printf("Error parsing seat ID: %v ", err)
+			http.Error(w, "invalid seat ID", http.StatusBadRequest)
+			return
+		}
+
+		booking,err := bookingStore.Book(ctx,showID,seatID, "kaival225@gmail.com")
+		if err != nil {
+			log.Printf("Error booking seat: %v ", err)
+			http.Error(w, "could not book seat", http.StatusInternalServerError)
+			return
+		}
+
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		json.NewEncoder(w).Encode(booking)		
+
 	})
 
 	mux.HandleFunc("GET /movies", func(w http.ResponseWriter, r *http.Request) {
